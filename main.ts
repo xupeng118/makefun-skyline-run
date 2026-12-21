@@ -22,6 +22,17 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Skyline Run hand-in banner: name the entry and sanity-check its screenshots
+// before the dossier is built, so a local run says what it is about to ship.
+const ENTRY_NAME = 'Skyline Run — Sunset Ring Flight';
+const ENTRY_VERSION = '1.1.0';
+const shotDir = join(here, 'screenshots');
+const shotCount = existsSync(shotDir)
+  ? readdirSync(shotDir).filter((name) => !name.startsWith('.')).length
+  : 0;
+console.log(`${ENTRY_NAME} v${ENTRY_VERSION}: packaging game/ with ${shotCount} screenshot(s) into ${out}`);
+if (shotCount < 3) console.warn(`warning: only ${shotCount} screenshot(s) found, the dossier wants at least 3`);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
